@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestão de Equipe de Apoio - Pregões</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: #2c3e50;
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            margin-bottom: 20px;
+        }
+
+        .header-form {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .form-group {
+            text-align: left;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 14px;
+            color: #ecf0f1;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #34495e;
+            border-radius: 5px;
+            font-size: 14px;
+            background: #34495e;
+            color: white;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+
+        .main-content {
+            padding: 30px;
+        }
+
+        .team-section {
+            margin-bottom: 30px;
+        }
+
+        .team-section h2 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .select-all-btn {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .select-all-btn:hover {
+            background: #2980b9;
+        }
+
+        .team-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .team-card {
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s;
+        }
+
+        .team-card:hover {
+            border-color: #3498db;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .team-card.selected {
+            background: #e8f4f8;
+            border-color: #3498db;
+        }
+
+        .member-info {
+            flex: 1;
+        }
+
+        .member-name {
+            font-size: 18px;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 5px;
+        }
+
+        .member-last {
+            font-size: 14px;
+            color: #7f8c8d;
+        }
+
+        .member-checkbox {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        .actions {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: #27ae60;
+            color: white;
+            flex: 1;
+        }
+
+        .btn-primary:hover {
+            background: #229954;
+        }
+
+        .btn-primary:disabled {
+            background: #95a5a6;
+            cursor: not-allowed;
+        }
+
+        .btn-export {
+            background: #f39c12;
+            color: white;
+        }
+
+        .btn-export:hover {
+            background: #e67e22;
+        }
+
+        .activity-log {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .activity-log h3 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+        }
+
+        .log-item {
+            padding: 8px;
+            border-bottom: 1px solid #dee2e6;
+            font-size: 14px;
+            color: #495057;
+        }
+
+        .log-item:last-child {
+            border-bottom: none;
+        }
+
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #27ae60;
+            color: white;
+            padding: 15px 20px;
+            border-radius: 5px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            display: none;
+            z-index: 1000;
+        }
+
+        @media (max-width: 600px) {
+            .header-form {
+                grid-template-columns: 1fr;
+            }
+            .team-card {
+                flex-direction: column;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📋 Gestão de Equipe de Apoio</h1>
+            <div class="header-form">
+                <div class="form-group">
+                    <label for="pregoeiro">Nome do Pregoeiro</label>
+                    <input type="text" id="pregoeiro" placeholder="Digite seu nome">
+                </div>
+                <div class="form-group">
+                    <label for="pregao">ID do Pregão</label>
+                    <input type="text" id="pregao" placeholder="Ex: 001/2026">
+                </div>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="team-section">
+                <h2>
+                    Equipe Disponível
+                    <button class="select-all-btn" onclick="toggleSelectAll()">Selecionar Todos</button>
+                </h2>
+                <div class="team-list" id="teamList"></div>
+            </div>
+
+            <div class="actions">
+                <button class="btn btn-export" onclick="exportToExcel()">📊 Exportar Excel</button>
+                <button class="btn btn-primary" onclick="confirmSelection()" id="confirmBtn" disabled>
+                    ✅ Confirmar Seleção
+                </button>
+            </div>
+
+            <div class="activity-log">
+                <h3>📝 Atividades Recentes</h3>
+                <div id="activityLog"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        // Dados iniciais da equipe (fixos)
+        const initialTeam = [
+            { id: 1, nome: "João Silva", ultimaAtuacao: "2026-06-15", selecionado: false },
+            { id: 2, nome: "Maria Oliveira", ultimaAtuacao: "2026-06-20", selecionado: false },
+            { id: 3, nome: "Carlos Santos", ultimaAtuacao: "2026-06-10", selecionado: false },
+            { id: 4, nome: "Ana Costa", ultimaAtuacao: "2026-07-01", selecionado: false },
+            { id: 5, nome: "Pedro Alves", ultimaAtuacao: "2026-06-25", selecionado: false }
+        ];
+
+        // Carregar dados do localStorage ou usar dados iniciais
+        function loadTeam() {
+            const saved = localStorage.getItem('equipeApoio');
+            return saved ? JSON.parse(saved) : initialTeam;
+        }
+
+        // Salvar dados no localStorage
+        function saveTeam(team) {
+            localStorage.setItem('equipeApoio', JSON.stringify(team));
+        }
+
+        // Carregar log de atividades
+        function loadActivities() {
+            const saved = localStorage.getItem('atividadesLog');
+            return saved ? JSON.parse(saved) : [];
+        }
+
+        // Salvar log de atividades
+        function saveActivities(activities) {
+            localStorage.setItem('atividadesLog', JSON.stringify(activities));
+        }
+
+        // Ordenar equipe: membros que atuaram há mais tempo primeiro
+        function sortTeamByActivity(team) {
+            return team.sort((a, b) => new Date(a.ultimaAtuacao) - new Date(b.ultimaAtuacao));
+        }
+
+        // Renderizar lista da equipe
+        function renderTeam() {
+            const team = loadTeam();
+            const sortedTeam = sortTeamByActivity(team);
+            const teamList = document.getElementById('teamList');
+            
+            teamList.innerHTML = sortedTeam.map(member => `
+                <div class="team-card ${member.selecionado ? 'selected' : ''}" data-id="${member.id}">
+                    <div class="member-info">
+                        <div class="member-name">${member.nome}</div>
+                        <div class="member-last">Última atuação: ${formatDate(member.ultimaAtuacao)}</div>
+                    </div>
+                    <input type="checkbox" class="member-checkbox" 
+                           ${member.selecionado ? 'checked' : ''} 
+                           onchange="toggleMember(${member.id})">
+                </div>
+            `).join('');
+
+            updateConfirmButton();
+        }
+
+        // Formatar data
+        function formatDate(dateString) {
+            const options = { day: '2-digit', month: '2-digit', year: 'numeric' };
+            return new Date(dateString).toLocaleDateString('pt-BR', options);
+        }
+
+        // Alternar seleção de membro
+        function toggleMember(id) {
+            const team = loadTeam();
+            const member = team.find(m => m.id === id);
+            if (member) {
+                member.selecionado = !member.selecionado;
+                saveTeam(team);
+                renderTeam();
+            }
+        }
+
+        // Selecionar/Desselecionar todos
+        function toggleSelectAll() {
+            const team = loadTeam();
+            const allSelected = team.every(m => m.selecionado);
+            
+            team.forEach(m => {
+                m.selecionado = !allSelected;
+            });
+            
+            saveTeam(team);
+            renderTeam();
+        }
+
+        // Atualizar botão confirmar
+        function updateConfirmButton() {
+            const team = loadTeam();
+            const hasSelected = team.some(m => m.selecionado);
+            document.getElementById('confirmBtn').disabled = !hasSelected;
+        }
+
+        // Confirmar seleção
+        function confirmSelection() {
+            const pregoeiro = document.getElementById('pregoeiro').value.trim();
+            const pregao = document.getElementById('pregao').value.trim();
+
+            if (!pregoeiro || !pregao) {
+                showToast('Por favor, preencha o nome do pregoeiro e ID do pregão', 'error');
+                return;
+            }
+
+            const team = loadTeam();
+            const selectedMembers = team.filter(m => m.selecionado);
+
+            if (selectedMembers.length === 0) {
+                showToast('Selecione pelo menos um membro da equipe', 'error');
+                return;
+            }
+
+            // Atualizar data de última atuação para os selecionados
+            const today = new Date().toISOString().split('T')[0];
+            selectedMembers.forEach(member => {
+                member.ultimaAtuacao = today;
+                member.selecionado = false;
+            });
+
+            saveTeam(team);
+
+            // Registrar no log
+            const activities = loadActivities();
+            const newActivity = {
+                data: new Date().toISOString(),
+                pregoeiro: pregoeiro,
+                pregao: pregao,
+                membros: selectedMembers.map(m => m.nome).join(', '),
+                quantidade: selectedMembers.length
+            };
+            activities.unshift(newActivity);
+            // Manter apenas as últimas 50 atividades
+            if (activities.length > 50) activities.pop();
+            saveActivities(activities);
+
+            // Atualizar interface
+            renderTeam();
+            renderActivities();
+            showToast(`${selectedMembers.length} membro(s) selecionado(s) com sucesso!`);
+        }
+
+        // Exibir toast message
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.style.background = type === 'success' ? '#27ae60' : '#e74c3c';
+            toast.style.display = 'block';
+            
+            setTimeout(() => {
+                toast.style.display = 'none';
+            }, 3000);
+        }
+
+        // Renderizar log de atividades
+        function renderActivities() {
+            const activities = loadActivities();
+            const logDiv = document.getElementById('activityLog');
+            
+            if (activities.length === 0) {
+                logDiv.innerHTML = '<div class="log-item">Nenhuma atividade registrada ainda.</div>';
+                return;
+            }
+
+            logDiv.innerHTML = activities.slice(0, 10).map(activity => `
+                <div class="log-item">
+                    <strong>${new Date(activity.data).toLocaleString('pt-BR')}</strong> - 
+                    Pregoeiro: ${activity.pregoeiro} | 
+                    Pregão: ${activity.pregao} | 
+                    Membros: ${activity.membros}
+                </div>
+            `).join('');
+        }
+
+        // Exportar para Excel
+        function exportToExcel() {
+            const activities = loadActivities();
+            if (activities.length === 0) {
+                showToast('Não há dados para exportar', 'error');
+                return;
+            }
+
+            let csv = 'Data,Pregoeiro,Pregão,Membros,Quantidade\n';
+            activities.forEach(activity => {
+                csv += `"${new Date(activity.data).toLocaleString('pt-BR')}",`;
+                csv += `"${activity.pregoeiro}",`;
+                csv += `"${activity.pregao}",`;
+                csv += `"${activity.membros}",`;
+                csv += `${activity.quantidade}\n`;
+            });
+
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+            
+            link.setAttribute('href', url);
+            link.setAttribute('download', `registros_pregao_${new Date().toISOString().split('T')[0]}.csv`);
+            link.style.visibility = 'hidden';
+            
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            
+            showToast('Relatório exportado com sucesso!');
+        }
+
+        // Inicializar app
+        function init() {
+            // Garantir que os dados iniciais estejam no localStorage se não existirem
+            if (!localStorage.getItem('equipeApoio')) {
+                saveTeam(initialTeam);
+            }
+            if (!localStorage.getItem('atividadesLog')) {
+                saveActivities([]);
+            }
+            
+            renderTeam();
+            renderActivities();
+        }
+
+        // Iniciar quando a página carregar
+        window.onload = init;
+    </script>
+</body>
+</html>
